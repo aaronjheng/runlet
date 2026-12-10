@@ -7,7 +7,7 @@ Native macOS Redis GUI client built with Swift and SwiftUI.
 - **Standalone & Cluster** — full support for both deployment modes with automatic topology discovery, hash-slot routing, and MOVED/ASK redirect handling
 - **SSH Tunneling** — connect to Redis instances behind firewalls via SSH: built-in mode (password or key-based auth, Ed25519/ECDSA) or system-SSH mode that drives local `ssh(1)`, reusing `~/.ssh/config`, agents, ProxyJump and certificates with multiplexed connection sharing
 - **TLS / mTLS** — secure connections with optional CA, client cert, and client key
-- **Keys** — scan, filter, and manage keys with flat list or namespace tree views; as-you-type filtering, scroll-triggered paging, keyboard navigation (↑↓, ⌘R, ⌘F), per-row TTL badges, and inline TTL editing
+- **Keys** — scan, filter, and manage keys with flat list or namespace tree views; as-you-type filtering, scroll-triggered paging, keyboard navigation (↑↓, ⌘R, ⌘F), and inline TTL editing
 - **Type-Aware Value Editor** — dedicated viewers for strings (with JSON/MessagePack/hex/base64/gzip formatting, plus file import/export), hashes, lists, sets, and sorted sets; full-value viewer for collection members, multi-select bulk member deletion, and inline editing
 - **Interactive Shell** — Redis CLI with syntax highlighting, command auto-complete with syntax hints, dangerous-command detection, and history navigation
 - **Redis Functions** — manage Lua function libraries (7.0+): browse, load, edit, and delete libraries with a tree-sitter-powered Lua editor (syntax highlighting, `redis.*` API completion, DRYRUN validation); test functions via an FCALL/FCALL_RO call bench; monitor running scripts and engine stats with FUNCTION STATS
