@@ -23,7 +23,7 @@ Lua runtime; the formatter is native Rust.
 ## Pinned upstream
 
 - Repository: https://github.com/JohnnyMorganz/StyLua
-- Revision: `56f9630407f6bf6ee524fb1d7fe71f005a570478` (tag `v2.6.0`;
+- Revision: `2b80bd7a1453906e0655b1f90d9ea90d852db710` (tag `v2.7.0`;
   bump = update the `rev` entry in `shim/Cargo.toml`, relock, re-verify
   formatting)
 - Options: Lua 5.1 grammar (Redis function libraries run 5.1), 2-space

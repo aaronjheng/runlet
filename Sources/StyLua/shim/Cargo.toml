@@ -15,7 +15,7 @@ crate-type = ["staticlib"]
 # target - what the code imports - is `stylua_lib`. default-features =
 # false drops editorconfig, the LSP crates, and the wasm bindings - none
 # of them belong in a static archive.
-stylua = { git = "https://github.com/JohnnyMorganz/StyLua", rev = "56f9630407f6bf6ee524fb1d7fe71f005a570478", default-features = false }
+stylua = { git = "https://github.com/JohnnyMorganz/StyLua", rev = "2b80bd7a1453906e0655b1f90d9ea90d852db710", default-features = false }
 
 # Mirrors the shim release profile Canoe's Oxfmt uses: a stripped,
 # fat-LTO'd archive instead of one shipping debug sections.
