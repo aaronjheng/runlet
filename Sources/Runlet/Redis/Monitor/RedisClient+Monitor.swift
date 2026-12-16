@@ -15,7 +15,7 @@ import Foundation
 /// afterwards. The profiler owns one such client per node and tears it down
 /// via `disconnect()`.
 extension RedisClient {
-    func startMonitoring() async throws -> AsyncThrowingStream<String, Error> {
+    @concurrent func startMonitoring() async throws -> AsyncThrowingStream<String, Error> {
         let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream(
             of: String.self,
             throwing: Error.self,

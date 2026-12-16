@@ -8,7 +8,7 @@ extension RedisClient {
     // MARK: - RESP3 Handshake
 
     @discardableResult
-    func performResp3Handshake() async throws -> Bool {
+    @concurrent func performResp3Handshake() async throws -> Bool {
         let result = try await sendHelloCommand(protocolVersion: .resp3, includeAuthentication: helloCommandIncludesAuthentication)
         let helloIncludesAuthentication = helloCommandIncludesAuthentication
 

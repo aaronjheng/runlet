@@ -8,7 +8,7 @@ extension SSHTunnel {
     /// session, the profiler, and the connection probe: maps the config's
     /// timeouts onto the tunnel, starts it, and stops it again on failure so
     /// callers never receive a half-started instance.
-    static func connect(
+    @concurrent static func connect(
         config: SSHConfig,
         remoteHost: String,
         remotePort: UInt16

@@ -58,7 +58,7 @@ final class RedisClusterClient: RedisSession {
         disconnect(publishState: false)
     }
 
-    func connect() async throws {
+    @concurrent func connect() async throws {
         guard !seedNodes.isEmpty else {
             throw RedisError.commandError("At least one Redis Cluster seed node is required")
         }

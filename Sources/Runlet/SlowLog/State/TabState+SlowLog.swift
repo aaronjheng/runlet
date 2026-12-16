@@ -14,16 +14,11 @@ extension TabState {
                 throw RedisError.commandError(message)
             }
 
-            let entries = parseSlowLogEntries(result)
-            await MainActor.run {
-                slowLogEntries = entries
-                isLoadingSlowLog = false
-            }
+            slowLogEntries = parseSlowLogEntries(result)
+            isLoadingSlowLog = false
         } catch {
-            await MainActor.run {
-                slowLogError = error.localizedDescription
-                isLoadingSlowLog = false
-            }
+            slowLogError = error.localizedDescription
+            isLoadingSlowLog = false
         }
     }
 

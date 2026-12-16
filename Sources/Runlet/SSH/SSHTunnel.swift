@@ -82,7 +82,7 @@ class SSHTunnel: @unchecked Sendable {
     }
 
     // swiftlint:disable:next function_parameter_count
-    func start(
+    @concurrent func start(
         sshHost: String,
         sshPort: UInt16,
         sshUser: String,

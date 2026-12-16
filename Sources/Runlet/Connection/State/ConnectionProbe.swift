@@ -20,7 +20,7 @@ enum ConnectionProbeOutcome {
 struct ConnectionProbe {
     let config: RedisConnectionConfig
 
-    func run() async -> ConnectionProbeOutcome {
+    @concurrent func run() async -> ConnectionProbeOutcome {
         AppLogger.connectionTest.info(
             "test connection requested",
             metadata: [

@@ -6,11 +6,11 @@ import Network
 /// Outbound half of `RedisClient`: single commands (with per-command timeout
 /// except blocking commands) and pipelined batches.
 extension RedisClient {
-    func send(_ args: String...) async throws -> RESPValue {
+    @concurrent func send(_ args: String...) async throws -> RESPValue {
         try await send(args)
     }
 
-    func send(_ args: [String]) async throws -> RESPValue {
+    @concurrent func send(_ args: [String]) async throws -> RESPValue {
         guard !args.isEmpty else {
             throw RedisError.commandError("Redis command is empty")
         }
@@ -36,7 +36,7 @@ extension RedisClient {
         return false
     }
 
-    func sendEncodedCommand(_ data: Data, isBlocking: Bool) async throws -> RESPValue {
+    @concurrent func sendEncodedCommand(_ data: Data, isBlocking: Bool) async throws -> RESPValue {
         if !isBlocking {
             return try await withTimeout(commandTimeout, context: "Redis command") {
                 try await self.sendEncodedCommandUntimed(data)
@@ -84,7 +84,7 @@ extension RedisClient {
         }
     }
 
-    func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue] {
+    @concurrent func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue] {
         try Task.checkCancellation()
         guard isConnected else {
             throw RedisError.notConnected

@@ -5,11 +5,11 @@ import Foundation
 /// Cluster command dispatch for `RedisClusterClient`: the MOVED/ASK redirect
 /// loop, fan-out pipelines, node-round-robin SCAN, and per-node sends.
 extension RedisClusterClient {
-    func send(_ args: String...) async throws -> RESPValue {
+    @concurrent func send(_ args: String...) async throws -> RESPValue {
         try await send(args)
     }
 
-    func send(_ args: [String]) async throws -> RESPValue {
+    @concurrent func send(_ args: [String]) async throws -> RESPValue {
         guard isConnected else {
             throw RedisError.notConnected
         }
@@ -61,7 +61,7 @@ extension RedisClusterClient {
         throw RedisError.commandError("Too many Redis Cluster redirects")
     }
 
-    func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue] {
+    @concurrent func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue] {
         guard isConnected else {
             throw RedisError.notConnected
         }
@@ -124,7 +124,7 @@ extension RedisClusterClient {
         return responses
     }
 
-    func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult {
+    @concurrent func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult {
         let primaries = try await primaryEndpointsForCommand()
         let count = min(max(count, 1), 10_000)
         var scanCursor = RedisClusterScanCursor.parse(cursor)
@@ -172,7 +172,7 @@ extension RedisClusterClient {
         return RedisScanResult(nextCursor: nextCursor, keys: keys, scannedCount: scannedCount)
     }
 
-    func totalKeyCount() async throws -> Int? {
+    @concurrent func totalKeyCount() async throws -> Int? {
         let primaries = try await primaryEndpointsForCommand()
         var total = 0
 
@@ -189,7 +189,7 @@ extension RedisClusterClient {
         return total
     }
 
-    func clusterNodes() async throws -> [RedisClusterNodeSummary] {
+    @concurrent func clusterNodes() async throws -> [RedisClusterNodeSummary] {
         guard isConnected else {
             throw RedisError.notConnected
         }
@@ -202,7 +202,7 @@ extension RedisClusterClient {
         return nodes
     }
 
-    func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue {
+    @concurrent func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue {
         guard isConnected else {
             throw RedisError.notConnected
         }

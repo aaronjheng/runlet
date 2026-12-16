@@ -6,7 +6,7 @@ import Network
 /// Connection lifecycle for `RedisClient`: NWConnection setup with TLS and
 /// client identity, the connect-time AUTH/RESP3 handshake, and teardown.
 extension RedisClient {
-    func connect() async throws {
+    @concurrent func connect() async throws {
         try await withTimeout(connectionTimeout, context: "Redis connection") {
             try await self.performConnect()
         }

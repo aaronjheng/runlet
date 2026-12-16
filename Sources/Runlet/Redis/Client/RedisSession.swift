@@ -157,21 +157,21 @@ protocol RedisSession: AnyObject, Sendable {
     var isConnected: Bool { get }
     var lastError: String? { get }
 
-    func connect() async throws
+    @concurrent func connect() async throws
     func disconnect()
-    func send(_ args: String...) async throws -> RESPValue
-    func send(_ args: [String]) async throws -> RESPValue
-    func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue]
-    func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult
-    func totalKeyCount() async throws -> Int?
+    @concurrent func send(_ args: String...) async throws -> RESPValue
+    @concurrent func send(_ args: [String]) async throws -> RESPValue
+    @concurrent func sendPipeline(_ commands: [[String]]) async throws -> [RESPValue]
+    @concurrent func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult
+    @concurrent func totalKeyCount() async throws -> Int?
 
     /// Known node topology. Standalone sessions report the single node they
     /// serve; cluster sessions report every known node. Lets callers stay on
     /// the protocol instead of downcasting to the cluster client.
-    func clusterNodes() async throws -> [RedisClusterNodeSummary]
+    @concurrent func clusterNodes() async throws -> [RedisClusterNodeSummary]
     /// Sends a command to a specific node. Standalone sessions serve their
     /// single node and reject any other endpoint.
-    func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue
+    @concurrent func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue
 }
 
 protocol RedisClusterEndpointResolver: Sendable {
@@ -182,19 +182,19 @@ protocol RedisClusterEndpointResolver: Sendable {
 extension RedisClient: RedisSession {
     var mode: RedisConnectionMode { .standalone }
 
-    func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult {
+    @concurrent func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult {
         let count = min(max(count, 1), 10_000)
         let response = try await send("SCAN", cursor, "MATCH", match, "COUNT", "\(count)")
         return try RedisScanResult(response: response, scannedCount: count)
     }
 
-    func totalKeyCount() async throws -> Int? {
+    @concurrent func totalKeyCount() async throws -> Int? {
         try await fetchRedisTotalKeyCount { command in
             try await self.send(command)
         }
     }
 
-    func clusterNodes() async throws -> [RedisClusterNodeSummary] {
+    @concurrent func clusterNodes() async throws -> [RedisClusterNodeSummary] {
         [
             RedisClusterNodeSummary(
                 endpoint: RedisEndpoint(host: host, port: port),
@@ -205,7 +205,7 @@ extension RedisClient: RedisSession {
         ]
     }
 
-    func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue {
+    @concurrent func send(_ args: [String], to endpoint: RedisEndpoint) async throws -> RESPValue {
         guard endpoint.host == host, endpoint.port == port else {
             throw RedisError.commandError(
                 "Standalone session serves \(host):\(port); cannot target \(endpoint.address)"
