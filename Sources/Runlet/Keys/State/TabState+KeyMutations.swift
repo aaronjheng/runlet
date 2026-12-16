@@ -185,7 +185,7 @@ extension TabState {
     /// Bulk variant: deletes highest index first, so earlier removals never
     /// shift the remaining target indexes.
     func deleteListElements(key: String, indexes: [Int]) async {
-        guard !indexes.isEmpty, let client = activeSession else { return }
+        guard !indexes.isEmpty, activeSession != nil else { return }
         for index in indexes.sorted(by: >) {
             await deleteListElement(key: key, index: index)
         }
@@ -253,7 +253,7 @@ extension TabState {
     /// or not `ARDEL` compacts remaining indexes, and deterministic regardless
     /// of `Set` iteration order.
     func deleteArrayElements(key: String, indexes: [Int]) async {
-        guard !indexes.isEmpty, let client = activeSession else { return }
+        guard !indexes.isEmpty, activeSession != nil else { return }
         for index in indexes.sorted(by: >) {
             await deleteArrayElement(key: key, index: index)
         }

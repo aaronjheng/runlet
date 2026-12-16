@@ -578,6 +578,7 @@
           "@executable_path/../Frameworks",
         ],
         "SDKROOT": "macosx",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
       },
     },
   ],

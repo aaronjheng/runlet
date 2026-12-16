@@ -10,9 +10,9 @@ let package = Package(
     name: "StyLua",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "StyLua", targets: ["StyLuaBin"]),
+        .library(name: "StyLua", targets: ["StyLuaBin"])
     ],
     targets: [
-        .binaryTarget(name: "StyLuaBin", path: "lib/librunlet_stylua.xcframework"),
+        .binaryTarget(name: "StyLuaBin", path: "lib/librunlet_stylua.xcframework")
     ]
 )
