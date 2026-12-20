@@ -32,8 +32,10 @@ final class RedisClient: Sendable {
     }
 
     let state = Mutex(State())
+    /// NWConnection's callback queue: receive-loop reads and send bookkeeping
+    /// run here in FIFO order. Every piece of client state is `Mutex`-guarded,
+    /// so teardown and cancellation never need to hop onto this queue.
     let queue = DispatchQueue(label: "redis.client.queue")
-    let queueKey = DispatchSpecificKey<Bool>()
     let tlsValidationQueue = DispatchQueue(label: "redis.client.tls-validation")
 
     var isConnected: Bool {
@@ -58,9 +60,8 @@ final class RedisClient: Sendable {
     /// Per-command timeout (not applied to blocking commands like BLPOP).
     let commandTimeout: TimeInterval
 
-    /// Client TLS identity (certificate + private key). Retained for the
-    /// connection's lifetime and released on disconnect; its temporary keychain
-    /// must stay alive so the `sec_identity_t` keeps referencing the key.
+    /// Client TLS identity (certificate + private key), assembled in memory.
+    /// Retained for the connection's lifetime and released on disconnect.
     let clientIdentityBundle = Mutex<LoadedClientIdentity?>(nil)
 
     var negotiatedProtocolVersion: RESPProtocolVersion {
@@ -104,7 +105,6 @@ final class RedisClient: Sendable {
         self.preferredProtocolVersion = preferredProtocolVersion
         self.connectionTimeout = connectionTimeout
         self.commandTimeout = commandTimeout
-        queue.setSpecific(key: queueKey, value: true)
     }
 
     deinit {

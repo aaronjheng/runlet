@@ -27,20 +27,19 @@ extension RedisClient {
         completion.complete(.failure(error))
     }
 
+    /// Cancels inline on the caller: `PendingCommand` and the pending queue
+    /// are `Mutex`-guarded, so both orderings relative to the queue-side
+    /// enqueue are safe. If the enqueue block has not run yet, `cancel()`
+    /// marks the command completed and the block sees `isCompleted` and bails;
+    /// if it has, the queued slot is replaced with `.cancelled`. Running
+    /// directly keeps cancellation prompt instead of waiting behind queued
+    /// connection work.
     func cancelPendingCompletion(_ completion: PendingCommand) {
-        let cancelAction: @Sendable () -> Void = {
-            let shouldRemoveFromQueue = completion.cancel()
-            if shouldRemoveFromQueue {
-                self.removePendingCompletion(completion)
-            } else {
-                self.cancelPendingResponseSlot(id: completion.id)
-            }
-        }
-
-        if DispatchQueue.getSpecific(key: queueKey) == true {
-            cancelAction()
+        let shouldRemoveFromQueue = completion.cancel()
+        if shouldRemoveFromQueue {
+            removePendingCompletion(completion)
         } else {
-            queue.async(execute: cancelAction)
+            cancelPendingResponseSlot(id: completion.id)
         }
     }
 
@@ -91,7 +90,11 @@ extension RedisClient {
         }
     }
 
-    func cancelConnectionOnQueue(error: Error = RedisError.notConnected) {
+    /// Cancels the connection from any thread: the state swap below is
+    /// `Mutex`-guarded, `NWConnection.cancel()` is safe off the callback
+    /// queue, and already-completed continuations no-op on the redundant
+    /// finish calls.
+    func cancelConnection(error: Error = RedisError.notConnected) {
         let (connection, handshakeTask) = state.withLock {
             let connection = $0.connection
             let handshakeTask = $0.handshakeTask
@@ -107,16 +110,11 @@ extension RedisClient {
         finishPubSub(with: error)
     }
 
+    /// Task-cancellation path: tear down immediately on the cancelling
+    /// thread instead of deferring to the connection queue, mirroring
+    /// `disconnect`.
     func cancelConnectionForCancellation() {
-        let cancelAction: @Sendable () -> Void = {
-            self.cancelConnectionOnQueue(error: CancellationError())
-        }
-
-        if DispatchQueue.getSpecific(key: queueKey) == true {
-            cancelAction()
-        } else {
-            queue.async(execute: cancelAction)
-        }
+        cancelConnection(error: CancellationError())
         updateConnectionState(isConnected: false)
     }
 
@@ -203,7 +201,7 @@ extension RedisClient {
         }
 
         if let protocolFailure {
-            cancelConnectionOnQueue(
+            cancelConnection(
                 error: RedisError.commandError("RESP protocol error: \(protocolFailure.localizedDescription)"))
         }
 

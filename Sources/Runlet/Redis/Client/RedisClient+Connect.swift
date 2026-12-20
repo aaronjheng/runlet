@@ -203,35 +203,26 @@ extension RedisClient {
         disconnect(publishState: true)
     }
 
+    /// Tears the connection down inline on the caller. Every step only touches
+    /// `Mutex`-guarded state, cancels the connection (safe from any thread,
+    /// like the stale-connection cancel in `performConnect`), or resumes
+    /// continuations — blocking on the connection queue here would stall the
+    /// caller for the length of any queued parse work instead.
     func disconnect(publishState: Bool) {
-        let disconnectAction = {
-            // Finish cleanly first: `cancelConnectionOnQueue` below would
-            // otherwise end the MONITOR stream with `notConnected`.
-            self.finishMonitor(with: nil)
-            self.finishPubSub(with: nil)
-            self.cancelConnectionOnQueue()
-            self.clearClientIdentity()
-        }
-
-        if DispatchQueue.getSpecific(key: queueKey) == true {
-            disconnectAction()
-        } else {
-            queue.sync(execute: disconnectAction)
-        }
+        // Finish cleanly first: `cancelConnection` below would otherwise end
+        // the MONITOR stream with `notConnected`.
+        finishMonitor(with: nil)
+        finishPubSub(with: nil)
+        cancelConnection()
+        clearClientIdentity()
 
         guard publishState else { return }
         updateConnectionState(isConnected: false)
     }
 
-    /// Deletes the temporary keychain backing the client TLS identity (if any)
-    /// and drops the retained bundle so the private key is no longer kept alive.
-    /// `SecKeychainDelete` is deprecated in favour of the `SecItem` API, which
-    /// does not manage file-backed keychains like the one deleted here.
-    @diagnose(DeprecatedDeclaration, as: ignored)
+    /// Drops the retained client TLS identity (if any) so its private key is
+    /// no longer kept alive for the rest of the process.
     private func clearClientIdentity() {
-        if let keychain = clientIdentityBundle.withLock({ $0?.keychain }) {
-            SecKeychainDelete(keychain)
-        }
         clientIdentityBundle.withLock { $0 = nil }
     }
 
