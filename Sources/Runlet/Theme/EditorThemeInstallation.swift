@@ -8,6 +8,7 @@ import SwiftUI
 /// Colors are dynamic (light/dark adaptive via the Palette), so a single
 /// install at launch keeps both appearances correct; nothing re-reads these
 /// after startup.
+@MainActor
 enum EditorThemeInstallation {
     static func install() {
         // Semantic colors
