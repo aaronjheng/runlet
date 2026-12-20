@@ -12,7 +12,7 @@ import Foundation
 ///   work exactly like in Terminal. Tunnels to the same SSH destination
 ///   share one multiplexed master connection. Passwords are ignored in this
 ///   mode — use `ssh-agent` for passphrases.
-enum SSHTunnelMode: String, Codable, Hashable, Sendable, CaseIterable {
+nonisolated enum SSHTunnelMode: String, Codable, Hashable, Sendable, CaseIterable {
     case builtIn
     case external
 
@@ -24,7 +24,7 @@ enum SSHTunnelMode: String, Codable, Hashable, Sendable, CaseIterable {
     }
 }
 
-struct SSHConfig: Codable, Hashable {
+nonisolated struct SSHConfig: Codable, Hashable {
     var enabled: Bool = false
     var mode: SSHTunnelMode = .builtIn
     var host: String = ""

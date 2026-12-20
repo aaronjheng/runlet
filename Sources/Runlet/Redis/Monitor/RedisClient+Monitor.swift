@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 // MARK: - MONITOR Mode
 
@@ -14,7 +15,7 @@ import Foundation
 /// AUTH handshake MONITOR expects) and never send other commands on it
 /// afterwards. The profiler owns one such client per node and tears it down
 /// via `disconnect()`.
-extension RedisClient {
+nonisolated extension RedisClient {
     @concurrent func startMonitoring() async throws -> AsyncThrowingStream<String, Error> {
         let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream(
             of: String.self,

@@ -530,7 +530,6 @@ struct ShellHistoryRow: View, Equatable {
 /// whenever a `LazyVStack` row scrolls back into view, so colorized commands
 /// are cached per command text (repeated commands share one parse). Access
 /// is main-actor only, matching the rest of the view.
-@MainActor
 private enum ShellCommandColorizer {
     private static var cache: [String: AttributedString] = [:]
     private static let cacheLimit = 512

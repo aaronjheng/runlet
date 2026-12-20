@@ -1,10 +1,11 @@
 import Foundation
+import Logging
 
 // MARK: - Routing / Topology
 
 /// Slot routing and topology refresh for `RedisClusterClient`: key hashing to
 /// slot, CLUSTER SLOTS parsing, and direct per-node sends.
-extension RedisClusterClient {
+nonisolated extension RedisClusterClient {
     func routeEndpoint(for args: [String]) async throws -> RedisEndpoint {
         let keys = try RedisClusterCommandKeys.keys(in: args)
         guard !keys.isEmpty else {

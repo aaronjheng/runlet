@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 
 // MARK: - Connection Probe
 
@@ -78,7 +79,11 @@ struct ConnectionProbe {
                         return .failure(message: "SSH tunnel: \(error.localizedDescription)")
                     }
                 case .cluster:
-                    let manager = SSHClusterTunnelManager(ssh: config.ssh)
+                    // Actor sync inits infer MainActor under the module's
+                    // default MainActor isolation; creation is lightweight.
+                    let manager = try await MainActor.run {
+                        SSHClusterTunnelManager(ssh: config.ssh)
+                    }
                     clusterTunnelManager = manager
                     clusterEndpointResolver = manager
                     AppLogger.connectionTest.info(

@@ -1,6 +1,6 @@
 import Foundation
 
-struct TLSConfig: Codable, Hashable {
+nonisolated struct TLSConfig: Codable, Hashable {
     var enabled: Bool = false
     var verifyServerCertificate: Bool = true
     var caCertificatePath: String = ""

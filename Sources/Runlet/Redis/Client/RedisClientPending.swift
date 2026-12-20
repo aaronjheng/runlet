@@ -6,7 +6,7 @@ import Synchronization
 /// Continuation plumbing for `RedisClient`: one-shot connect continuation,
 /// per-command completions, pipeline batches, and the pending-response queue
 /// entry. Self-contained: each type guards its own state with a `Mutex`.
-extension RedisClient {
+nonisolated extension RedisClient {
     final class ConnectContinuationState: Sendable {
         private struct State: Sendable {
             var continuation: CheckedContinuation<Void, Error>?
@@ -268,7 +268,7 @@ extension RedisClient {
     /// `withLock` at call sites.
 }
 
-extension RedisClient.State {
+nonisolated extension RedisClient.State {
     mutating func enqueueResponse(_ response: RedisClient.PendingResponse) {
         pendingCompletions.append(response)
     }

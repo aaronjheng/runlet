@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Connection Environment
 
-enum ConnectionEnvironment: String, Codable, CaseIterable {
+nonisolated enum ConnectionEnvironment: String, Codable, CaseIterable {
     case unspecified = "Unspecified"
     case development = "Development"
     case testing = "Testing"

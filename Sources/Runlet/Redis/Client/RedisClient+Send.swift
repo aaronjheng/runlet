@@ -1,11 +1,12 @@
 import Foundation
 import Network
+import Synchronization
 
 // MARK: - Send / Pipeline
 
 /// Outbound half of `RedisClient`: single commands (with per-command timeout
 /// except blocking commands) and pipelined batches.
-extension RedisClient {
+nonisolated extension RedisClient {
     @concurrent func send(_ args: String...) async throws -> RESPValue {
         try await send(args)
     }

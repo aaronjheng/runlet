@@ -1,4 +1,5 @@
 import AppKit
+import Logging
 import SwiftUI
 
 // MARK: - Double Click Handler
@@ -277,7 +278,6 @@ struct InlineTextField: NSViewRepresentable {
         }
     }
 
-    @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
         /// The representable's current inputs. Refreshed on every update so the
         /// no-op check compares against the value the cell displays *now*,

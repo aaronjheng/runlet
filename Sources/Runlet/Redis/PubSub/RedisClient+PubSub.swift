@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 // MARK: - Pub/Sub Push Message
 
@@ -10,7 +11,7 @@ import Foundation
 /// `SUBSCRIBE`/`PSUBSCRIBE` command, while later messages
 /// (`["message", channel, payload]`, `["pmessage", pattern, channel, payload]`)
 /// match no in-flight request and are routed to the pub/sub stream.
-struct RedisPubSubPush: Sendable {
+nonisolated struct RedisPubSubPush: Sendable {
     enum Kind: String, Sendable {
         case subscribe
         case psubscribe
@@ -90,7 +91,7 @@ struct RedisPubSubPush: Sendable {
 /// client drops), so the awaited reply would never match and the handshake
 /// would hang. Callers must never send other commands on the connection once
 /// subscriptions are in place.
-extension RedisClient {
+nonisolated extension RedisClient {
     /// Subscribes to each pattern (PSUBSCRIBE) or channel (SUBSCRIBE) and
     /// returns the stream of subsequent messages. Confirmations are awaited
     /// inline so the caller knows every subscription is active on return.

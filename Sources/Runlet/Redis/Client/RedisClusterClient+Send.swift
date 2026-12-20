@@ -4,7 +4,7 @@ import Foundation
 
 /// Cluster command dispatch for `RedisClusterClient`: the MOVED/ASK redirect
 /// loop, fan-out pipelines, node-round-robin SCAN, and per-node sends.
-extension RedisClusterClient {
+nonisolated extension RedisClusterClient {
     @concurrent func send(_ args: String...) async throws -> RESPValue {
         try await send(args)
     }

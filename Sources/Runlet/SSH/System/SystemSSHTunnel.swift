@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 import Synchronization
 
 /// System-`ssh` tunnel (external SSH mode).
@@ -12,7 +13,7 @@ import Synchronization
 /// identities, certificates, `~/.ssh/config` (including ProxyJump) and
 /// `known_hosts`. A configured password is ignored by design (see
 /// `SystemSSHConnectionPool`): use `ssh-agent` for key passphrases.
-final class SystemSSHTunnel: @unchecked Sendable {
+nonisolated final class SystemSSHTunnel: @unchecked Sendable {
     var setupTimeoutSeconds: TimeInterval = 30
 
     private struct State {

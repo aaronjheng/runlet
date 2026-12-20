@@ -1,6 +1,6 @@
 import Foundation
 
-struct RedisConnectionConfig: Identifiable, Codable, Hashable {
+nonisolated struct RedisConnectionConfig: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String
     var mode: RedisConnectionMode = .standalone

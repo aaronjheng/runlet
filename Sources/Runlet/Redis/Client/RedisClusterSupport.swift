@@ -5,14 +5,14 @@ import Foundation
 /// Pure helpers behind `RedisClusterClient`: slot ranges, cross-node scan
 /// cursors, MOVED/ASK redirect parsing, per-command key extraction, retry
 /// classification, and CRC16/hashtag slot computation.
-struct RedisClusterSlotRange: Sendable {
+nonisolated struct RedisClusterSlotRange: Sendable {
     let start: Int
     let end: Int
     let primary: RedisEndpoint
     let replicas: [RedisEndpoint]
 }
 
-struct RedisClusterScanCursor: Sendable {
+nonisolated struct RedisClusterScanCursor: Sendable {
     let nodeIndex: Int
     let nodeCursor: String
 
@@ -34,12 +34,12 @@ struct RedisClusterScanCursor: Sendable {
     }
 }
 
-enum RedisClusterRedirectKind: Sendable {
+nonisolated enum RedisClusterRedirectKind: Sendable {
     case moved
     case ask
 }
 
-struct RedisClusterRedirect: Sendable {
+nonisolated struct RedisClusterRedirect: Sendable {
     let kind: RedisClusterRedirectKind
     let slot: Int
     let endpoint: RedisEndpoint
@@ -67,7 +67,7 @@ struct RedisClusterRedirect: Sendable {
     }
 }
 
-enum RedisClusterCommandKeys {
+nonisolated enum RedisClusterCommandKeys {
     private static let noKeyCommands: Set<String> = [
         "AUTH", "CLIENT", "CLUSTER", "COMMAND", "CONFIG", "DBSIZE", "ECHO", "HELLO", "INFO",
         "LASTSAVE", "PING", "QUIT", "READONLY", "READWRITE", "ROLE", "SCAN", "SELECT",
@@ -164,7 +164,7 @@ enum RedisClusterCommandKeys {
     }
 }
 
-enum RedisClusterRetryableError {
+nonisolated enum RedisClusterRetryableError {
     /// Errors that mean "try again shortly" rather than a real failure.
     static func isRetryable(_ message: String) -> Bool {
         let upper = message.uppercased()
@@ -175,7 +175,7 @@ enum RedisClusterRetryableError {
     }
 }
 
-enum RedisClusterHash {
+nonisolated enum RedisClusterHash {
     static let slotCount = 16_384
 
     static func slot(for key: String) -> Int {

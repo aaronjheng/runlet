@@ -1,4 +1,7 @@
 import Foundation
+import Logging
+import NIOCore
+import NIOPosix
 import NIOTransportServices
 
 actor SSHClusterTunnelManager: RedisClusterEndpointResolver {
@@ -13,6 +16,8 @@ actor SSHClusterTunnelManager: RedisClusterEndpointResolver {
     private var generation = 0
     private let sharedGroup: NIOTSEventLoopGroup
 
+    // The toolchain infers actor sync inits as MainActor under default
+    // MainActor isolation, so creation from @concurrent contexts hops.
     init(ssh: SSHConfig) {
         sshHost = ssh.host.trimmingCharacters(in: .whitespacesAndNewlines)
         sshPort = ssh.port

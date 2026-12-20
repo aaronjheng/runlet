@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 import SQLite3
 import Synchronization
 
@@ -9,7 +10,7 @@ import Synchronization
 /// in Application Support. `libsqlite3` is a system framework, so no
 /// third-party dependency is added. All access is serialized through a mutex;
 /// the connection is additionally opened with `SQLITE_OPEN_FULLMUTEX`.
-final class AppDatabase: Sendable {
+nonisolated final class AppDatabase: Sendable {
     static let shared = AppDatabase()
 
     /// Guard held for the duration of every SQLite call below.

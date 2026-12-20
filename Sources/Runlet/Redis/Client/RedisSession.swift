@@ -1,6 +1,7 @@
 import Foundation
+import Logging
 
-struct RedisEndpoint: Codable, Hashable, Sendable {
+nonisolated struct RedisEndpoint: Codable, Hashable, Sendable {
     var host: String
     var port: UInt16
 
@@ -61,7 +62,7 @@ struct RedisEndpoint: Codable, Hashable, Sendable {
     }
 }
 
-enum RedisConnectionMode: String, Codable, CaseIterable, Hashable, Sendable {
+nonisolated enum RedisConnectionMode: String, Codable, CaseIterable, Hashable, Sendable {
     case standalone
     case cluster
 
@@ -73,7 +74,7 @@ enum RedisConnectionMode: String, Codable, CaseIterable, Hashable, Sendable {
     }
 }
 
-struct RedisScanResult: Sendable {
+nonisolated struct RedisScanResult: Sendable {
     let nextCursor: String
     let keys: [String]
     let scannedCount: Int
@@ -107,7 +108,7 @@ struct RedisScanResult: Sendable {
     }
 }
 
-enum RedisClusterNodeRole: String, Hashable, Sendable {
+nonisolated enum RedisClusterNodeRole: String, Hashable, Sendable {
     case primary
     case replica
 
@@ -119,7 +120,7 @@ enum RedisClusterNodeRole: String, Hashable, Sendable {
     }
 }
 
-struct RedisClusterSlotRangeSummary: Hashable, Sendable {
+nonisolated struct RedisClusterSlotRangeSummary: Hashable, Sendable {
     let start: Int
     let end: Int
 
@@ -132,7 +133,7 @@ struct RedisClusterSlotRangeSummary: Hashable, Sendable {
     }
 }
 
-struct RedisClusterNodeSummary: Identifiable, Hashable, Sendable {
+nonisolated struct RedisClusterNodeSummary: Identifiable, Hashable, Sendable {
     let endpoint: RedisEndpoint
     let role: RedisClusterNodeRole
     let slotRanges: [RedisClusterSlotRangeSummary]
@@ -152,7 +153,7 @@ struct RedisClusterNodeSummary: Identifiable, Hashable, Sendable {
     }
 }
 
-protocol RedisSession: AnyObject, Sendable {
+nonisolated protocol RedisSession: AnyObject, Sendable {
     var mode: RedisConnectionMode { get }
     var isConnected: Bool { get }
     var lastError: String? { get }
@@ -179,7 +180,7 @@ protocol RedisClusterEndpointResolver: Sendable {
     func disconnect() async
 }
 
-extension RedisClient: RedisSession {
+nonisolated extension RedisClient: RedisSession {
     var mode: RedisConnectionMode { .standalone }
 
     @concurrent func scan(cursor: String, match: String, count: Int) async throws -> RedisScanResult {
@@ -253,7 +254,7 @@ func keyCountFromKeyspaceInfo(_ info: String, database: Int) -> Int? {
     return nil
 }
 
-func throwIfRedisError(_ value: RESPValue) throws {
+nonisolated func throwIfRedisError(_ value: RESPValue) throws {
     if case .error(let message) = value {
         throw RedisError.commandError(message)
     }
@@ -265,7 +266,7 @@ func throwIfRedisError(_ value: RESPValue) throws {
 ///
 /// `seedNodes` is taken as given (callers pass the resolved seeds) so this
 /// helper changes no routing behavior.
-func makeRedisSession(
+nonisolated func makeRedisSession(
     config: RedisConnectionConfig,
     host: String,
     port: UInt16,
@@ -302,7 +303,7 @@ func makeRedisSession(
     }
 }
 
-enum RedisError: LocalizedError {
+nonisolated enum RedisError: LocalizedError {
     case notConnected
     case parseError(String)
     case commandError(String)

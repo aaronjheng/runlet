@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Edit Sheets
 
-enum ListInsertPosition {
+nonisolated enum ListInsertPosition {
     case head, tail
 }
 
@@ -71,7 +71,6 @@ private struct AddMemberSheetScaffold<Content: View>: View {
 
 /// Label + field row used inside `AddMemberSheetScaffold`.
 @ViewBuilder
-@MainActor
 private func addMemberSheetRow<Content: View>(
     alignment: VerticalAlignment = .center,
     label: String,
@@ -88,7 +87,6 @@ private func addMemberSheetRow<Content: View>(
 
 /// Editable single-value rows shared by the Add Key and add-member sheets.
 @ViewBuilder
-@MainActor
 private func editSheetValueRows(
     values: Binding<[String]>,
     heading: String,
@@ -133,7 +131,6 @@ private func editSheetValueRows(
 
 /// Editable first/second pair rows shared by the Add Key and add-member sheets.
 @ViewBuilder
-@MainActor
 private func editSheetPairRows(
     pairs: Binding<[(first: String, second: String)]>,
     heading: String,
@@ -198,7 +195,6 @@ private func editSheetPairRows(
     }
 }
 
-@MainActor
 private func editSheetSectionHeader(title: String, addLabel: String, action: @escaping () -> Void) -> some View {
     HStack {
         Text(title)
@@ -215,7 +211,6 @@ private func editSheetSectionHeader(title: String, addLabel: String, action: @es
     }
 }
 
-@MainActor
 private func editSheetRemoveButton(disabled: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Image(systemName: "minus.circle")

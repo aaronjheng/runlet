@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-final class RedisClusterClient: RedisSession {
+nonisolated final class RedisClusterClient: RedisSession {
     struct ConnectionStatus: Sendable {
         var isConnected = false
         var lastError: String?

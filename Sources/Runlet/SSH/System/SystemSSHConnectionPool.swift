@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 
 /// Multiplexed system-`ssh` connection pool (external SSH mode).
 ///

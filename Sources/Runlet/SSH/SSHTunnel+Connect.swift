@@ -1,6 +1,7 @@
 import Foundation
+import NIOCore
 
-extension SSHTunnel {
+nonisolated extension SSHTunnel {
     /// Starts a standalone tunnel from an SSH config, bounded by the config's
     /// own setup timeout.
     ///

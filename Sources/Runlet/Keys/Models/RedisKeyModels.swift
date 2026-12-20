@@ -3,7 +3,6 @@ import Observation
 
 // MARK: - Redis Key Entry
 
-@MainActor
 @Observable
 class RedisKeyEntry: Identifiable, Hashable {
     nonisolated let id = UUID()

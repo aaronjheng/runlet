@@ -9,7 +9,6 @@ import Plume
 /// Triggers: the `.` trigger character auto-opens the panel, and ⌥⎋
 /// (`triggerSuggest`) opens it explicitly; word-mode tracking stays in
 /// step on every text change.
-@MainActor
 final class LuaCompletionBridge: EditorSuggestControlling {
     /// The `.` after `redis.` auto-opens the suggest panel (the declared
     /// trigger character); word-mode opens track typing as before.

@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 
 /// Import/export of connection configs through SwiftUI's file dialogs,
 /// shared by the connection sidebar and the welcome screen.
-@MainActor
 enum ConnectionTransfer {
     /// Builds the JSON document to export, or nil when serialization fails.
     static func exportDocument(

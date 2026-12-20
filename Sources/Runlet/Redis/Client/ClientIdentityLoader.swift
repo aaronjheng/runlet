@@ -9,11 +9,11 @@ import Security
 /// The identity is assembled entirely in memory: `SecIdentityCreate` binds the
 /// certificate to its private key without touching any keychain, so the bundle
 /// only needs to stay alive for the lifetime of the TLS connection.
-struct LoadedClientIdentity: @unchecked Sendable {
+nonisolated struct LoadedClientIdentity: @unchecked Sendable {
     let secIdentity: sec_identity_t
 }
 
-enum ClientIdentityLoaderError: LocalizedError {
+nonisolated enum ClientIdentityLoaderError: LocalizedError {
     case incompleteConfiguration
     case certificateUnreadable
     case keyUnreadable
@@ -46,7 +46,7 @@ enum ClientIdentityLoaderError: LocalizedError {
 /// Returns `nil` when neither path is configured. Throws when configuration is
 /// incomplete or the identity cannot be assembled, so misconfiguration is
 /// surfaced instead of silently ignored.
-func loadClientIdentity(certificatePath: String, keyPath: String) throws -> LoadedClientIdentity? {
+nonisolated func loadClientIdentity(certificatePath: String, keyPath: String) throws -> LoadedClientIdentity? {
     let certPath = certificatePath.trimmingCharacters(in: .whitespacesAndNewlines)
     let keyPathTrimmed = keyPath.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !certPath.isEmpty, !keyPathTrimmed.isEmpty else {
@@ -97,7 +97,7 @@ func loadClientIdentity(certificatePath: String, keyPath: String) throws -> Load
 /// no keychain (temporary or otherwise) is involved. Password-protected
 /// archives surface a clear error because the connection configuration has no
 /// place to carry a passphrase.
-private func loadPKCS12(at url: URL) throws -> LoadedClientIdentity {
+nonisolated private func loadPKCS12(at url: URL) throws -> LoadedClientIdentity {
     let data: Data
     do {
         data = try Data(contentsOf: url)
@@ -130,14 +130,14 @@ private func loadPKCS12(at url: URL) throws -> LoadedClientIdentity {
 
 // MARK: - PEM Parsing
 
-private struct PEMBlock {
+nonisolated private struct PEMBlock {
     let label: String
     let der: Data
 }
 
 /// Decodes every `-----BEGIN ...-----` armored block in the file. Whitespace
 /// and line endings inside the armor are ignored.
-private func pemBlocks(from data: Data) throws -> [PEMBlock] {
+nonisolated private func pemBlocks(from data: Data) throws -> [PEMBlock] {
     guard let text = String(data: data, encoding: .utf8) else {
         throw ClientIdentityLoaderError.keyParseFailed
     }
@@ -176,7 +176,7 @@ private func pemBlocks(from data: Data) throws -> [PEMBlock] {
 
 /// Minimal DER TLV reader, enough to walk key structures: one length octet or
 /// a long-form length of up to four bytes.
-private struct DERReader {
+nonisolated private struct DERReader {
     let data: Data
     var offset = 0
 
@@ -202,15 +202,15 @@ private struct DERReader {
     }
 }
 
-private let rsaAlgorithmOID: [UInt8] = [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01]
-private let ecAlgorithmOID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01]
-private let prime256v1OID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07]
-private let secp384r1OID: [UInt8] = [0x2B, 0x81, 0x04, 0x00, 0x22]
-private let secp521r1OID: [UInt8] = [0x2B, 0x81, 0x04, 0x00, 0x23]
+private nonisolated let rsaAlgorithmOID: [UInt8] = [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01]
+private nonisolated let ecAlgorithmOID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01]
+private nonisolated let prime256v1OID: [UInt8] = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07]
+private nonisolated let secp384r1OID: [UInt8] = [0x2B, 0x81, 0x04, 0x00, 0x22]
+private nonisolated let secp521r1OID: [UInt8] = [0x2B, 0x81, 0x04, 0x00, 0x23]
 
 /// The parsed private key bytes plus, for EC keys, the named-curve OID when
 /// one was carried in the enclosing structures.
-private enum PrivateKeyMaterial {
+nonisolated private enum PrivateKeyMaterial {
     case rsa(pkcs1: Data)
     case ec(rfc5915: Data, namedCurveOID: [UInt8]?)
 }
@@ -218,7 +218,7 @@ private enum PrivateKeyMaterial {
 /// Extracts the private key bytes from the key file. Handles the three PEM
 /// labels tools emit in practice and unwraps PKCS#8 `PrivateKeyInfo` to the
 /// underlying PKCS#1 (RSA) or RFC 5915 (EC) structure.
-private func privateKeyMaterial(fromPEM data: Data) throws -> PrivateKeyMaterial {
+nonisolated private func privateKeyMaterial(fromPEM data: Data) throws -> PrivateKeyMaterial {
     let blocks: [PEMBlock]
     do {
         blocks = try pemBlocks(from: data)
@@ -249,7 +249,7 @@ private func privateKeyMaterial(fromPEM data: Data) throws -> PrivateKeyMaterial
 /// OCTET STRING inner }`. The algorithm identifier decides between PKCS#1
 /// (RSA) and RFC 5915 (EC); a named-curve OID in the identifier is kept for
 /// EC keys whose RFC 5915 structure omits the parameters field.
-private func privateKeyMaterial(fromPKCS8 der: Data) throws -> PrivateKeyMaterial {
+nonisolated private func privateKeyMaterial(fromPKCS8 der: Data) throws -> PrivateKeyMaterial {
     var reader = DERReader(data: der)
     guard let outer = reader.readTLV(), outer.tag == 0x30 else {
         throw ClientIdentityLoaderError.keyParseFailed
@@ -284,7 +284,7 @@ private func privateKeyMaterial(fromPKCS8 der: Data) throws -> PrivateKeyMateria
 /// PKCS#1 for RSA and the X9.63 composite (`0x04 || scalar || public point`)
 /// for EC keys. The plain PKCS#8 and RFC 5915 forms are rejected by
 /// `SecKeyCreateWithData` despite being what modern tools emit.
-private func privateKey(fromPEM data: Data) throws -> SecKey {
+nonisolated private func privateKey(fromPEM data: Data) throws -> SecKey {
     let material = try privateKeyMaterial(fromPEM: data)
 
     switch material {
@@ -308,7 +308,7 @@ private func privateKey(fromPEM data: Data) throws -> SecKey {
     }
 }
 
-private func secKey(_ data: Data, _ attributes: [String: Any]) throws -> SecKey {
+nonisolated private func secKey(_ data: Data, _ attributes: [String: Any]) throws -> SecKey {
     guard let key = SecKeyCreateWithData(data as CFData, attributes as CFDictionary, nil) else {
         throw ClientIdentityLoaderError.keyUnsupported("the key could not be decoded")
     }
@@ -320,7 +320,7 @@ private func secKey(_ data: Data, _ attributes: [String: Any]) throws -> SecKey 
 /// the X9.63 composite `0x04 || scalar || public point` that
 /// `SecKeyCreateWithData` expects. The public point is taken from the
 /// structure when present and derived from the scalar otherwise.
-private func ecExternalRepresentation(rfc5915: Data, namedCurveOID: [UInt8]?) throws -> Data {
+nonisolated private func ecExternalRepresentation(rfc5915: Data, namedCurveOID: [UInt8]?) throws -> Data {
     var reader = DERReader(data: rfc5915)
     guard let outer = reader.readTLV(), outer.tag == 0x30 else {
         throw ClientIdentityLoaderError.keyParseFailed
@@ -395,7 +395,7 @@ private func ecExternalRepresentation(rfc5915: Data, namedCurveOID: [UInt8]?) th
 
 /// Coordinate byte sizes for the NIST prime curves Security.framework
 /// supports, keyed by their named-curve OIDs.
-private func curveCoordinateSize(forCurveOID oid: [UInt8]) -> Int? {
+nonisolated private func curveCoordinateSize(forCurveOID oid: [UInt8]) -> Int? {
     switch oid {
     case prime256v1OID: return 32
     case secp384r1OID: return 48
@@ -407,7 +407,7 @@ private func curveCoordinateSize(forCurveOID oid: [UInt8]) -> Int? {
 /// Derives the uncompressed public point for keys that omit it. Only possible
 /// for the NIST prime curves, which are the only ones Security.framework
 /// accepts anyway.
-private func derivePublicKeyPoint(scalar: Data, curveOID: [UInt8]) throws -> Data {
+nonisolated private func derivePublicKeyPoint(scalar: Data, curveOID: [UInt8]) throws -> Data {
     switch curveOID {
     case prime256v1OID:
         return try P256.Signing.PrivateKey(rawRepresentation: scalar).publicKey.x963Representation
@@ -424,7 +424,7 @@ private func derivePublicKeyPoint(scalar: Data, curveOID: [UInt8]) throws -> Dat
 
 /// Picks the first `CERTIFICATE` block (leaf-first ordering is the common
 /// export convention for bundles) and parses it.
-private func certificate(fromPEM data: Data) throws -> SecCertificate {
+nonisolated private func certificate(fromPEM data: Data) throws -> SecCertificate {
     let blocks: [PEMBlock]
     do {
         blocks = try pemBlocks(from: data)
@@ -442,7 +442,7 @@ private func certificate(fromPEM data: Data) throws -> SecCertificate {
 /// Confirms the certificate and key belong together before assembling the
 /// identity, so a mismatched pair fails with a clear error instead of an
 /// obscure TLS handshake failure later.
-private func verifyCertificateKeyPair(certificate: SecCertificate, privateKey: SecKey) throws {
+nonisolated private func verifyCertificateKeyPair(certificate: SecCertificate, privateKey: SecKey) throws {
     guard let certificateKey = SecCertificateCopyKey(certificate),
         let certificateKeyData = SecKeyCopyExternalRepresentation(certificateKey, nil) as Data?,
         let publicKey = SecKeyCopyPublicKey(privateKey),

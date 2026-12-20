@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 import NIO
 import NIOCore
 @preconcurrency import NIOSSH
@@ -9,25 +10,25 @@ import NIOCore
 ///   man-in-the-middle attacks on SSH connections. A future improvement
 ///   should implement known-hosts verification (e.g. `~/.ssh/known_hosts`)
 ///   or at minimum cache the first-seen host key and warn on mismatch.
-final class AcceptAllServerHostKeysDelegate: NIOSSHClientServerAuthenticationDelegate {
+nonisolated final class AcceptAllServerHostKeysDelegate: NIOSSHClientServerAuthenticationDelegate {
     func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
         validationCompletePromise.succeed(())
     }
 }
 
-struct SSHAuthDelegateBox: @unchecked Sendable {
+nonisolated struct SSHAuthDelegateBox: @unchecked Sendable {
     let value: NIOSSHClientUserAuthenticationDelegate
 }
 
-struct SSHServerAuthDelegateBox: @unchecked Sendable {
+nonisolated struct SSHServerAuthDelegateBox: @unchecked Sendable {
     let value: AcceptAllServerHostKeysDelegate
 }
 
-struct SSHHandlerBox: @unchecked Sendable {
+nonisolated struct SSHHandlerBox: @unchecked Sendable {
     let value: NIOSSHHandler
 }
 
-final class HandshakeHandler: ChannelInboundHandler, @unchecked Sendable {
+nonisolated final class HandshakeHandler: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = Any
     typealias InboundOut = Any
 
@@ -63,7 +64,7 @@ final class HandshakeHandler: ChannelInboundHandler, @unchecked Sendable {
     }
 }
 
-final class DataForwarder: ChannelInboundHandler, @unchecked Sendable {
+nonisolated final class DataForwarder: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = ByteBuffer
     typealias InboundOut = ByteBuffer
 
@@ -84,7 +85,7 @@ final class DataForwarder: ChannelInboundHandler, @unchecked Sendable {
     }
 }
 
-final class SSHWrapperHandler: ChannelDuplexHandler, @unchecked Sendable {
+nonisolated final class SSHWrapperHandler: ChannelDuplexHandler, @unchecked Sendable {
     typealias InboundIn = SSHChannelData
     typealias InboundOut = ByteBuffer
     typealias OutboundIn = ByteBuffer
@@ -108,7 +109,7 @@ final class SSHWrapperHandler: ChannelDuplexHandler, @unchecked Sendable {
     }
 }
 
-final class ErrorHandler: ChannelInboundHandler, @unchecked Sendable {
+nonisolated final class ErrorHandler: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = Any
 
     func errorCaught(context: ChannelHandlerContext, error: Error) {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ProfilerView: View {
     @Environment(TabState.self) private var tab

@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Shell History
 
-struct ShellHistoryEntry: Identifiable, Codable, Equatable {
+nonisolated struct ShellHistoryEntry: Identifiable, Codable, Equatable {
     let id: UUID
     let command: String
     let result: String

@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 
 /// Resources built for one subscription attempt: the message stream plus the
 /// client/tunnel objects that must be torn down when it ends. A struct rather

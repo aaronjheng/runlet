@@ -1,11 +1,13 @@
 import Foundation
+import Logging
 import Network
+import Synchronization
 
 // MARK: - Receive Loop
 
 /// Inbound half of `RedisClient`: the NWConnection receive loop, RESP stream
 /// dispatch to pending completions, and cancellation bookkeeping.
-extension RedisClient {
+nonisolated extension RedisClient {
     private func removePendingCompletion(_ completion: PendingCommand) {
         removePendingCompletion(id: completion.id)
     }

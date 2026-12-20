@@ -2,7 +2,7 @@ import Foundation
 
 /// Resolves the Application Support directory shared by `AppDatabase` and
 /// `SettingsStore` (`~/Library/Application Support/Runlet`).
-enum AppSupportDirectory {
+nonisolated enum AppSupportDirectory {
     static let current: URL? = {
         guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             return nil

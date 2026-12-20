@@ -1,6 +1,7 @@
 // Needed for `fnmatch` (POSIX pattern matching) used in `keyMatchesCurrentFilter`.
 import Darwin
 import Foundation
+import Logging
 
 extension TabState {
     // MARK: - Keys

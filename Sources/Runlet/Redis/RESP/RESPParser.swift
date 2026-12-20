@@ -3,7 +3,7 @@ import Network
 
 // MARK: - RESP Protocol Version
 
-enum RESPProtocolVersion: Sendable {
+nonisolated enum RESPProtocolVersion: Sendable {
     case resp2
     case resp3
 
@@ -24,14 +24,14 @@ enum RESPProtocolVersion: Sendable {
 
 // MARK: - RESP Map Entry (for RESP3 maps)
 
-struct RESPMapEntry: Sendable {
+nonisolated struct RESPMapEntry: Sendable {
     let key: RESPValue
     let value: RESPValue
 }
 
 // MARK: - RESP2/RESP3 Protocol Parser
 
-enum RESPValue: CustomStringConvertible, Sendable {
+nonisolated enum RESPValue: CustomStringConvertible, Sendable {
     case simpleString(String)
     case error(String)
     case integer(Int)
@@ -130,7 +130,7 @@ enum RESPValue: CustomStringConvertible, Sendable {
 
 // MARK: - RESP Parsed Message
 
-enum RESPMessage: Sendable {
+nonisolated enum RESPMessage: Sendable {
     case response(RESPValue)
     case push(RESPValue)
 }
@@ -138,11 +138,11 @@ enum RESPMessage: Sendable {
 /// A hard protocol violation: the buffered bytes can never form a valid RESP
 /// value, so waiting for more data would hang forever. The connection must be
 /// treated as desynchronized.
-enum RESPParseError: Error, Sendable {
+nonisolated enum RESPParseError: Error, Sendable {
     case protocolViolation(String)
 }
 
-struct RESPParser: Sendable {
+nonisolated struct RESPParser: Sendable {
     private var buffer = Data()
     private var readIndex: Data.Index = 0
     let maxBulkBytes: Int
@@ -455,7 +455,7 @@ struct RESPParser: Sendable {
 
 // MARK: - RESP Encoder
 
-struct RESPEncoder {
+nonisolated struct RESPEncoder {
     static func encode(_ args: [String]) -> Data {
         encode(args, version: .resp2)
     }

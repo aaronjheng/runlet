@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 
-@MainActor
 final class WindowDelegateManager {
     private var delegates: [ObjectIdentifier: WindowDelegate] = [:]
 
@@ -23,7 +22,6 @@ private enum UtilityPanel: Hashable {
     case license
 }
 
-@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     let tabManager = TabManager()
     private var stateToWindow: [UUID: NSWindow] = [:]

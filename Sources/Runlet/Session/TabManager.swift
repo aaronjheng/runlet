@@ -1,6 +1,5 @@
 import Observation
 
-@MainActor
 @Observable
 class TabManager {
     var tabStates: [TabState] = []

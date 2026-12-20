@@ -3,7 +3,7 @@ import Foundation
 import NIOCore
 @preconcurrency import NIOSSH
 
-class PasswordAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
+nonisolated class PasswordAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
     private let username: String
     private let password: String
     private var hasTried = false
@@ -38,7 +38,7 @@ class PasswordAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
     }
 }
 
-class KeyAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
+nonisolated class KeyAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
     private let username: String
     private let keyPath: String?
     private var hasTried = false
@@ -220,7 +220,7 @@ class KeyAuthDelegate: NIOSSHClientUserAuthenticationDelegate {
     }
 }
 
-struct OpenSSHDataReader {
+nonisolated struct OpenSSHDataReader {
     private let data: Data
     private var offset: Int = 0
 

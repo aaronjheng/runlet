@@ -1,10 +1,12 @@
+import Foundation
 import Logging
+import Synchronization
 
 // MARK: - RESP3 Handshake
 
 /// RESP3 negotiation for `RedisClient`: HELLO, capability capture, and the
 /// fallback path to RESP2 for pre-7.0 servers.
-extension RedisClient {
+nonisolated extension RedisClient {
     // MARK: - RESP3 Handshake
 
     @discardableResult

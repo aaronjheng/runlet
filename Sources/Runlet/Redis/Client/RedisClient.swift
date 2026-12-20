@@ -2,7 +2,7 @@ import Foundation
 import Network
 import Synchronization
 
-final class RedisClient: Sendable {
+nonisolated final class RedisClient: Sendable {
     struct State: Sendable {
         var connection: NWConnection?
         var pendingCompletions: [PendingResponse] = []

@@ -3,7 +3,6 @@ import Observation
 
 // MARK: - Connection Store (Global singleton, shared across all tabs)
 
-@MainActor
 @Observable
 class ConnectionStore {
     static let shared = ConnectionStore()

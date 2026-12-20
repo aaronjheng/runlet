@@ -1,4 +1,5 @@
 import Foundation
+import Logging
 
 extension TabState {
     // MARK: - Server Info

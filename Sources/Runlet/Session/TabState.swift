@@ -19,7 +19,6 @@ enum ConnectionPanel: Equatable {
     }
 }
 
-@MainActor
 @Observable
 class TabState {
     let id = UUID()

@@ -1,5 +1,6 @@
 import Crypto
 import Foundation
+import Logging
 import NIO
 import NIOCore
 @preconcurrency import NIOSSH
@@ -7,7 +8,7 @@ import NIOTransportServices
 import Network
 import Synchronization
 
-class SSHTunnel: @unchecked Sendable {
+nonisolated class SSHTunnel: @unchecked Sendable {
     enum TunnelMode: String {
         case nioSSH
         case systemSSH
@@ -563,7 +564,7 @@ class SSHTunnel: @unchecked Sendable {
 
 // MARK: - Error Types
 
-enum SSHTunnelError: LocalizedError {
+nonisolated enum SSHTunnelError: LocalizedError {
     case authMethodNotSupported
     case noPrivateKeyFound
     case keyTypeNotSupported(String)
