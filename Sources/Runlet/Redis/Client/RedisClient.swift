@@ -23,12 +23,12 @@ nonisolated final class RedisClient: Sendable {
         /// MONITOR mode. Unsolicited responses are then MONITOR output lines
         /// routed to `monitorContinuation` instead of being dropped.
         var isMonitoring = false
-        var monitorContinuation: AsyncThrowingStream<String, Error>.Continuation?
+        var monitorContinuation: AsyncThrowingStream<String, any Error>.Continuation?
         /// True once `startPubSub()` has put this dedicated connection into
         /// subscribe mode. Unsolicited responses are then pub/sub message
         /// arrays routed to `pubSubContinuation` instead of being dropped.
         var isPubSub = false
-        var pubSubContinuation: AsyncThrowingStream<RedisPubSubPush, Error>.Continuation?
+        var pubSubContinuation: AsyncThrowingStream<RedisPubSubPush, any Error>.Continuation?
     }
 
     let state = Mutex(State())

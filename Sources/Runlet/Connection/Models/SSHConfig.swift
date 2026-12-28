@@ -86,7 +86,7 @@ nonisolated struct SSHConfig: Codable, Hashable {
 
     // Custom decoding only to keep `CodingKeys` in control of the persisted
     // fields; every field is required and a missing key fails the decode.
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         enabled = try container.decode(Bool.self, forKey: .enabled)
         mode = try container.decode(SSHTunnelMode.self, forKey: .mode)

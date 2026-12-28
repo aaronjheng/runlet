@@ -115,7 +115,7 @@ class TabState {
     /// The off-main-actor worker that performs the actual analysis work. Held
     /// separately so cancellation (via `cancelAnalysis()`) reaches the worker's
     /// `try Task.checkCancellation()` checkpoints.
-    var analysisTask: Task<DatabaseAnalysis, Error>?
+    var analysisTask: Task<DatabaseAnalysis, any Error>?
 
     var profilerEntries: [RedisProfilerEntry] = []
     var profilerCapturedCount = 0

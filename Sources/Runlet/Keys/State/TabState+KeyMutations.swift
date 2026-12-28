@@ -1,7 +1,7 @@
 import Foundation
 
 extension TabState {
-    func reportKeyOperationError(_ error: Error) {
+    func reportKeyOperationError(_ error: any Error) {
         let message = error.localizedDescription
         connectionError = message
         keyDetailError = message

@@ -31,8 +31,8 @@ nonisolated class SSHTunnel: @unchecked Sendable {
     private struct State {
         var group: NIOTSEventLoopGroup?
         var ownsGroup = true
-        var channel: Channel?
-        var localServer: Channel?
+        var channel: any Channel?
+        var localServer: any Channel?
         var systemTunnel: SystemSSHTunnel?
         var localPort: UInt16 = 0
         var isRunning = false
@@ -44,8 +44,8 @@ nonisolated class SSHTunnel: @unchecked Sendable {
     /// Resources detached from the tunnel in `stop()`, returned while the
     /// state lock is held so teardown happens outside of it.
     private struct StoppedTunnel {
-        var localServer: Channel?
-        var channel: Channel?
+        var localServer: any Channel?
+        var channel: any Channel?
         var ownedGroup: NIOTSEventLoopGroup?
         var systemTunnel: SystemSSHTunnel?
     }
@@ -243,8 +243,8 @@ nonisolated class SSHTunnel: @unchecked Sendable {
         AppLogger.sshTunnel.info("tunnel mode=systemSSH ready local=127.0.0.1:\(systemTunnel.localPort)")
     }
 
-    private func connectSSHWithRetry(group: NIOTSEventLoopGroup) async throws -> Channel {
-        var lastError: Error?
+    private func connectSSHWithRetry(group: NIOTSEventLoopGroup) async throws -> any Channel {
+        var lastError: any Error?
 
         for attempt in 1...maxConnectionAttempts {
             try Task.checkCancellation()
@@ -278,7 +278,7 @@ nonisolated class SSHTunnel: @unchecked Sendable {
         throw lastError ?? SSHTunnelError.connectionFailed("SSH connection failed")
     }
 
-    private func connectSSH(group: NIOTSEventLoopGroup) async throws -> Channel {
+    private func connectSSH(group: NIOTSEventLoopGroup) async throws -> any Channel {
         let authDelegate = SSHAuthDelegateBox(value: createAuthDelegate())
         let serverHostKeyDelegate = SSHServerAuthDelegateBox(value: AcceptAllServerHostKeysDelegate())
         let handshakePromise = group.next().makePromise(of: Void.self)
@@ -334,7 +334,7 @@ nonisolated class SSHTunnel: @unchecked Sendable {
         return connectionRetryDelaysNanoseconds[index]
     }
 
-    private func isRetriableConnectionError(_ error: Error) -> Bool {
+    private func isRetriableConnectionError(_ error: any Error) -> Bool {
         if error is CancellationError {
             return false
         }
@@ -396,7 +396,7 @@ nonisolated class SSHTunnel: @unchecked Sendable {
         }
     }
 
-    private func mappedSSHError(_ error: Error) -> Error {
+    private func mappedSSHError(_ error: any Error) -> any Error {
         guard let sshError = error as? NIOSSHError else {
             return error
         }
@@ -412,7 +412,7 @@ nonisolated class SSHTunnel: @unchecked Sendable {
         return error
     }
 
-    private func createAuthDelegate() -> NIOSSHClientUserAuthenticationDelegate {
+    private func createAuthDelegate() -> any NIOSSHClientUserAuthenticationDelegate {
         if let password = sshPassword, !password.isEmpty {
             return PasswordAuthDelegate(username: effectiveSSHUser, password: password)
         } else if let keyPath = privateKeyPath, !keyPath.isEmpty {
@@ -426,7 +426,7 @@ nonisolated class SSHTunnel: @unchecked Sendable {
 
     // MARK: - Local TCP Server
 
-    private func startLocalServer(group: NIOTSEventLoopGroup, sshChannel: Channel) async throws -> Channel {
+    private func startLocalServer(group: NIOTSEventLoopGroup, sshChannel: any Channel) async throws -> any Channel {
         let sshHandler = try await sshChannel.pipeline.handler(type: NIOSSHHandler.self)
             .map { SSHHandlerBox(value: $0) }
             .get()
@@ -452,12 +452,12 @@ nonisolated class SSHTunnel: @unchecked Sendable {
     }
 
     private func forwardToSSHChannel(
-        localChannel: Channel,
+        localChannel: any Channel,
         sshHandler: NIOSSHHandler,
-        sshChannel: Channel
+        sshChannel: any Channel
     ) -> EventLoopFuture<Void> {
         // Create a direct-tcpip channel through SSH
-        let promise = localChannel.eventLoop.makePromise(of: Channel.self)
+        let promise = localChannel.eventLoop.makePromise(of: (any Channel).self)
 
         do {
             let originator = try localChannel.localAddress ?? SocketAddress(ipAddress: "127.0.0.1", port: 0)

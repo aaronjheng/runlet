@@ -96,7 +96,7 @@ extension TabState {
         if client.mode == .cluster {
             let nodes = try await client.clusterNodes()
             let primaries = nodes.filter { $0.role == .primary }.map(\.endpoint)
-            var firstError: Error?
+            var firstError: any Error?
             for endpoint in primaries {
                 do {
                     let result = try await client.send(args, to: endpoint)

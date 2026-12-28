@@ -162,7 +162,7 @@ struct StringDetailView: View {
         return sanitized.isEmpty ? "value.txt" : "\(sanitized).txt"
     }
 
-    private func importFromFile(_ result: Result<[URL], Error>) {
+    private func importFromFile(_ result: Result<[URL], any Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }

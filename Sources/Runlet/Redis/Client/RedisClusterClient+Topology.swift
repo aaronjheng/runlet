@@ -81,7 +81,7 @@ nonisolated extension RedisClusterClient {
         candidates.append(contentsOf: seedNodes)
         candidates = RedisEndpoint.unique(candidates)
 
-        var lastError: Error?
+        var lastError: any Error?
         for endpoint in candidates {
             do {
                 let client = try await state.client(

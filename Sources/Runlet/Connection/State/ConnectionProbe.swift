@@ -81,7 +81,7 @@ struct ConnectionProbe {
                 case .cluster:
                     // Actor sync inits infer MainActor under the module's
                     // default MainActor isolation; creation is lightweight.
-                    let manager = try await MainActor.run {
+                    let manager = await MainActor.run {
                         SSHClusterTunnelManager(ssh: config.ssh)
                     }
                     clusterTunnelManager = manager

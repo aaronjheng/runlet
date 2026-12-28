@@ -29,7 +29,7 @@ actor RedisClusterState {
         let id: UUID
         let generation: Int
         let clientBox: PendingConnectionClientBox
-        let task: Task<RedisClient, Error>
+        let task: Task<RedisClient, any Error>
     }
 
     private var clients: [RedisEndpoint: RedisClient] = [:]

@@ -29,7 +29,7 @@ struct RedisProfilerCapture: Sendable {
 }
 
 struct RedisProfilerStream {
-    let stream: AsyncThrowingStream<RedisProfilerCapture, Error>
+    let stream: AsyncThrowingStream<RedisProfilerCapture, any Error>
     let monitorClients: [RedisClient]
     let monitorTasks: RedisProfilerTaskBag?
     let tunnel: SSHTunnel?

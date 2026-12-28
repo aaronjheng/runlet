@@ -24,7 +24,7 @@ nonisolated extension RedisClient {
         }
     }
 
-    func failPendingCompletion(_ completion: PendingCommand, with error: Error) {
+    func failPendingCompletion(_ completion: PendingCommand, with error: any Error) {
         removePendingCompletion(completion)
         completion.complete(.failure(error))
     }
@@ -69,7 +69,7 @@ nonisolated extension RedisClient {
                     self.receiveLoop()
                 } else {
                     self.queue.async {
-                        let finishError: Error = error ?? RedisError.notConnected
+                        let finishError: any Error = error ?? RedisError.notConnected
                         self.completePendingCommands(with: finishError)
                         self.state.withLock {
                             $0.parser = RESPParser()
@@ -83,7 +83,7 @@ nonisolated extension RedisClient {
         }
     }
 
-    private func completePendingCommands(with error: Error) {
+    private func completePendingCommands(with error: any Error) {
         let pendingCompletions = state.withLock {
             $0.takeResponseCommands()
         }
@@ -96,7 +96,7 @@ nonisolated extension RedisClient {
     /// `Mutex`-guarded, `NWConnection.cancel()` is safe off the callback
     /// queue, and already-completed continuations no-op on the redundant
     /// finish calls.
-    func cancelConnection(error: Error = RedisError.notConnected) {
+    func cancelConnection(error: any Error = RedisError.notConnected) {
         let (connection, handshakeTask) = state.withLock {
             let connection = $0.connection
             let handshakeTask = $0.handshakeTask
@@ -128,16 +128,16 @@ nonisolated extension RedisClient {
         let completedCommands: [(PendingCommand, RESPValue)]
         let pushedMessages: [RESPValue]
         let monitorLines: [String]
-        let monitorFailure: Error?
+        let monitorFailure: any Error?
         let pubSubMessages: [RedisPubSubPush]
-        let protocolFailure: Error?
+        let protocolFailure: any Error?
         (completedCommands, pushedMessages, monitorLines, monitorFailure, pubSubMessages, protocolFailure) = state.withLock {
             var completedCommands: [(PendingCommand, RESPValue)] = []
             var pushedMessages: [RESPValue] = []
             var monitorLines: [String] = []
-            var monitorFailure: Error?
+            var monitorFailure: any Error?
             var pubSubMessages: [RedisPubSubPush] = []
-            var protocolFailure: Error?
+            var protocolFailure: any Error?
             do {
                 while let message = try $0.parser.parse() {
                     switch message {

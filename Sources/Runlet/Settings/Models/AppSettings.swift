@@ -25,7 +25,7 @@ extension AppSettings {
     /// Field-by-field decoding: a settings.json written before a newer field
     /// existed must not fail the whole decode (which would reset every other
     /// preference to defaults).
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init()
         appearance = try container.decodeIfPresent(Int.self, forKey: .appearance) ?? 0

@@ -5,7 +5,7 @@ import Logging
 /// client/tunnel objects that must be torn down when it ends. A struct rather
 /// than a tuple keeps ownership explicit and the linter happy.
 private struct PubSubStreamResources {
-    let stream: AsyncThrowingStream<RedisPubSubPush, Error>
+    let stream: AsyncThrowingStream<RedisPubSubPush, any Error>
     let client: RedisClient
     let tunnel: SSHTunnel?
     let tunnelManager: SSHClusterTunnelManager?

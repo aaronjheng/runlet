@@ -182,7 +182,7 @@ final class FullWidthTableCoordinator: NSObject, NSTableViewDataSource, NSTableV
     private var isApplyingSelection = false
     private var isSizingFlexibleColumn = false
     private var isSyncingSortDescriptors = false
-    private var scrollBottomObserver: NSObjectProtocol?
+    private var scrollBottomObserver: any NSObjectProtocol?
     private var wasNearBottom = false
 
     func attach(to tableView: FullWidthTableView) {

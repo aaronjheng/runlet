@@ -21,7 +21,7 @@ enum ConnectionTransfer {
     }
 
     /// Merges the configs from a completed fileImporter selection into the store.
-    static func importConnections(from result: Result<[URL], Error>, store: ConnectionStore) {
+    static func importConnections(from result: Result<[URL], any Error>, store: ConnectionStore) {
         guard case .success(let urls) = result, let url = urls.first else { return }
         guard let data = try? Data(contentsOf: url),
             let configs = store.importConnections(from: data)

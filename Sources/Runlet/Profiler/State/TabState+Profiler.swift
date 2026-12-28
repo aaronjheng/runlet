@@ -202,9 +202,9 @@ extension TabState {
             )
             monitorClient = client
 
-            let (stream, continuation) = AsyncThrowingStream<RedisProfilerCapture, Error>.makeStream(
+            let (stream, continuation) = AsyncThrowingStream<RedisProfilerCapture, any Error>.makeStream(
                 of: RedisProfilerCapture.self,
-                throwing: Error.self,
+                throwing: (any Error).self,
                 bufferingPolicy: .bufferingNewest(profilerMaxEntries)
             )
             let taskBag = RedisProfilerTaskBag()
@@ -246,15 +246,15 @@ extension TabState {
         // Owned locally until the caller confirms the generation below.
         let tunnelManager = config.ssh.enabled ? SSHClusterTunnelManager(ssh: config.ssh) : nil
 
-        let (stream, continuation) = AsyncThrowingStream<RedisProfilerCapture, Error>.makeStream(
+        let (stream, continuation) = AsyncThrowingStream<RedisProfilerCapture, any Error>.makeStream(
             of: RedisProfilerCapture.self,
-            throwing: Error.self,
+            throwing: (any Error).self,
             bufferingPolicy: .bufferingNewest(profilerMaxEntries)
         )
         let taskBag = RedisProfilerTaskBag()
 
         var monitorClients: [RedisClient] = []
-        var nodeFailures: [(endpoint: RedisEndpoint, error: Error)] = []
+        var nodeFailures: [(endpoint: RedisEndpoint, error: any Error)] = []
         var didTransferOwnership = false
 
         defer {
@@ -369,7 +369,7 @@ extension TabState {
         host: String,
         port: UInt16,
         context: String
-    ) async throws -> (RedisClient, AsyncThrowingStream<String, Error>) {
+    ) async throws -> (RedisClient, AsyncThrowingStream<String, any Error>) {
         let client = makeProfilerMonitorClient(config: config, host: host, port: port)
         do {
             let stream = try await withTimeout(config.connectionTimeout, context: context) {
@@ -406,15 +406,15 @@ extension TabState {
     /// Matches the "server has no password" AUTH rejection across server
     /// versions: Redis 7+ reports "without any password configured", Redis 6
     /// and earlier report "no password is set".
-    private func isNoPasswordConfiguredError(_ error: Error) -> Bool {
+    private func isNoPasswordConfiguredError(_ error: any Error) -> Bool {
         let message = error.localizedDescription.lowercased()
         return message.contains("without any password configured") || message.contains("no password is set")
     }
 
     private nonisolated func monitorStreamTask(
-        rawStream: AsyncThrowingStream<String, Error>,
+        rawStream: AsyncThrowingStream<String, any Error>,
         node: RedisEndpoint?,
-        continuation: AsyncThrowingStream<RedisProfilerCapture, Error>.Continuation
+        continuation: AsyncThrowingStream<RedisProfilerCapture, any Error>.Continuation
     ) -> Task<Void, Never> {
         Task {
             do {

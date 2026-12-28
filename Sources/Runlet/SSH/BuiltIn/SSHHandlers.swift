@@ -17,7 +17,7 @@ nonisolated final class AcceptAllServerHostKeysDelegate: NIOSSHClientServerAuthe
 }
 
 nonisolated struct SSHAuthDelegateBox: @unchecked Sendable {
-    let value: NIOSSHClientUserAuthenticationDelegate
+    let value: any NIOSSHClientUserAuthenticationDelegate
 }
 
 nonisolated struct SSHServerAuthDelegateBox: @unchecked Sendable {
@@ -55,7 +55,7 @@ nonisolated final class HandshakeHandler: ChannelInboundHandler, @unchecked Send
         context.fireChannelInactive()
     }
 
-    func errorCaught(context: ChannelHandlerContext, error: Error) {
+    func errorCaught(context: ChannelHandlerContext, error: any Error) {
         if !completed {
             completed = true
             promise.fail(error)
@@ -68,9 +68,9 @@ nonisolated final class DataForwarder: ChannelInboundHandler, @unchecked Sendabl
     typealias InboundIn = ByteBuffer
     typealias InboundOut = ByteBuffer
 
-    private let target: Channel
+    private let target: any Channel
 
-    init(target: Channel) {
+    init(target: any Channel) {
         self.target = target
     }
 
@@ -112,7 +112,7 @@ nonisolated final class SSHWrapperHandler: ChannelDuplexHandler, @unchecked Send
 nonisolated final class ErrorHandler: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = Any
 
-    func errorCaught(context: ChannelHandlerContext, error: Error) {
+    func errorCaught(context: ChannelHandlerContext, error: any Error) {
         AppLogger.sshTunnel.error("channel error", metadata: ["error": "\(error)"])
         context.close(promise: nil)
     }

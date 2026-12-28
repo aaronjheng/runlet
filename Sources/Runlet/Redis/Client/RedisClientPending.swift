@@ -9,8 +9,8 @@ import Synchronization
 nonisolated extension RedisClient {
     final class ConnectContinuationState: Sendable {
         private struct State: Sendable {
-            var continuation: CheckedContinuation<Void, Error>?
-            var result: Result<Void, Error>?
+            var continuation: CheckedContinuation<Void, any Error>?
+            var result: Result<Void, any Error>?
         }
 
         private let state = Mutex(State())
@@ -19,8 +19,8 @@ nonisolated extension RedisClient {
             state.withLock { $0.result != nil }
         }
 
-        func setContinuation(_ continuation: CheckedContinuation<Void, Error>) {
-            let result = state.withLock { state -> Result<Void, Error>? in
+        func setContinuation(_ continuation: CheckedContinuation<Void, any Error>) {
+            let result = state.withLock { state -> Result<Void, any Error>? in
                 if let result = state.result {
                     return result
                 }
@@ -34,8 +34,8 @@ nonisolated extension RedisClient {
         }
 
         @discardableResult
-        func complete(_ result: Result<Void, Error>) -> Bool {
-            let (continuation, didComplete) = state.withLock { state -> (CheckedContinuation<Void, Error>?, Bool) in
+        func complete(_ result: Result<Void, any Error>) -> Bool {
+            let (continuation, didComplete) = state.withLock { state -> (CheckedContinuation<Void, any Error>?, Bool) in
                 guard state.result == nil else { return (nil, false) }
                 state.result = result
                 let continuation = state.continuation
@@ -49,7 +49,7 @@ nonisolated extension RedisClient {
             return didComplete
         }
 
-        private func resume(_ continuation: CheckedContinuation<Void, Error>, with result: Result<Void, Error>) {
+        private func resume(_ continuation: CheckedContinuation<Void, any Error>, with result: Result<Void, any Error>) {
             switch result {
             case .success:
                 continuation.resume()
@@ -60,11 +60,11 @@ nonisolated extension RedisClient {
     }
 
     final class PendingCommand: Sendable {
-        private typealias CommandCompletion = @Sendable (Result<RESPValue, Error>) -> Void
+        private typealias CommandCompletion = @Sendable (Result<RESPValue, any Error>) -> Void
 
         private struct State: Sendable {
             var completion: CommandCompletion?
-            var result: Result<RESPValue, Error>?
+            var result: Result<RESPValue, any Error>?
             var isQueuedForResponse = false
         }
 
@@ -75,19 +75,19 @@ nonisolated extension RedisClient {
             state.withLock { $0.result != nil }
         }
 
-        init(_ continuation: CheckedContinuation<RESPValue, Error>) {
+        init(_ continuation: CheckedContinuation<RESPValue, any Error>) {
             setContinuation(continuation)
         }
 
         init() {}
 
-        func setContinuation(_ continuation: CheckedContinuation<RESPValue, Error>) {
+        func setContinuation(_ continuation: CheckedContinuation<RESPValue, any Error>) {
             setCompletion { result in
                 Self.resume(continuation, with: result)
             }
         }
 
-        init(completion: @escaping @Sendable (Result<RESPValue, Error>) -> Void) {
+        init(completion: @escaping @Sendable (Result<RESPValue, any Error>) -> Void) {
             setCompletion(completion)
         }
 
@@ -99,8 +99,8 @@ nonisolated extension RedisClient {
             }
         }
 
-        func complete(_ result: Result<RESPValue, Error>) {
-            let completion: (@Sendable (Result<RESPValue, Error>) -> Void)? = state.withLock {
+        func complete(_ result: Result<RESPValue, any Error>) {
+            let completion: (@Sendable (Result<RESPValue, any Error>) -> Void)? = state.withLock {
                 guard $0.result == nil else { return nil }
                 $0.result = result
                 let completion = $0.completion
@@ -114,17 +114,17 @@ nonisolated extension RedisClient {
             let (completion, shouldRemoveFromQueue) = state.withLock { state -> (CommandCompletion?, Bool) in
                 let shouldRemoveFromQueue = !state.isQueuedForResponse
                 guard state.result == nil else { return (nil, shouldRemoveFromQueue) }
-                state.result = Result<RESPValue, Error>.failure(CancellationError())
+                state.result = Result<RESPValue, any Error>.failure(CancellationError())
                 let completion = state.completion
                 state.completion = nil
                 return (completion, shouldRemoveFromQueue)
             }
-            completion?(Result<RESPValue, Error>.failure(CancellationError()))
+            completion?(Result<RESPValue, any Error>.failure(CancellationError()))
             return shouldRemoveFromQueue
         }
 
         private func setCompletion(_ completion: @escaping CommandCompletion) {
-            let result = state.withLock { state -> Result<RESPValue, Error>? in
+            let result = state.withLock { state -> Result<RESPValue, any Error>? in
                 if let result = state.result {
                     return result
                 }
@@ -138,8 +138,8 @@ nonisolated extension RedisClient {
         }
 
         private static func resume(
-            _ continuation: CheckedContinuation<RESPValue, Error>,
-            with result: Result<RESPValue, Error>
+            _ continuation: CheckedContinuation<RESPValue, any Error>,
+            with result: Result<RESPValue, any Error>
         ) {
             switch result {
             case .success(let value):
@@ -176,19 +176,19 @@ nonisolated extension RedisClient {
 
     final class PendingPipeline: Sendable {
         private typealias Completion = (
-            continuation: CheckedContinuation<[RESPValue], Error>,
-            result: Result<[RESPValue], Error>
+            continuation: CheckedContinuation<[RESPValue], any Error>,
+            result: Result<[RESPValue], any Error>
         )
 
         private struct State: Sendable {
             var results: [RESPValue?]
             var remainingCount: Int
-            var continuation: CheckedContinuation<[RESPValue], Error>?
+            var continuation: CheckedContinuation<[RESPValue], any Error>?
         }
 
         private let state: Mutex<State>
 
-        init(count: Int, continuation: CheckedContinuation<[RESPValue], Error>) {
+        init(count: Int, continuation: CheckedContinuation<[RESPValue], any Error>) {
             state = Mutex(
                 State(
                     results: Array(repeating: nil, count: count),
@@ -198,7 +198,7 @@ nonisolated extension RedisClient {
             )
         }
 
-        func complete(index: Int, with result: Result<RESPValue, Error>) {
+        func complete(index: Int, with result: Result<RESPValue, any Error>) {
             let completion: Completion? = state.withLock { state in
                 if let storedContinuation = state.continuation {
                     switch result {

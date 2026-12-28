@@ -16,10 +16,10 @@ import Synchronization
 /// afterwards. The profiler owns one such client per node and tears it down
 /// via `disconnect()`.
 nonisolated extension RedisClient {
-    @concurrent func startMonitoring() async throws -> AsyncThrowingStream<String, Error> {
-        let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream(
+    @concurrent func startMonitoring() async throws -> AsyncThrowingStream<String, any Error> {
+        let (stream, continuation) = AsyncThrowingStream<String, any Error>.makeStream(
             of: String.self,
-            throwing: Error.self,
+            throwing: (any Error).self,
             bufferingPolicy: .bufferingNewest(2_000)
         )
 
@@ -50,7 +50,7 @@ nonisolated extension RedisClient {
         }
     }
 
-    func finishMonitor(with error: Error?) {
+    func finishMonitor(with error: any Error?) {
         let continuation = state.withLock {
             let continuation = $0.monitorContinuation
             $0.monitorContinuation = nil

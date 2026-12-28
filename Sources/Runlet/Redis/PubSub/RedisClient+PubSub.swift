@@ -98,10 +98,10 @@ nonisolated extension RedisClient {
     func startPubSub(
         subscriptions: [String],
         isPattern: Bool
-    ) async throws -> AsyncThrowingStream<RedisPubSubPush, Error> {
-        let (stream, continuation) = AsyncThrowingStream<RedisPubSubPush, Error>.makeStream(
+    ) async throws -> AsyncThrowingStream<RedisPubSubPush, any Error> {
+        let (stream, continuation) = AsyncThrowingStream<RedisPubSubPush, any Error>.makeStream(
             of: RedisPubSubPush.self,
-            throwing: Error.self,
+            throwing: (any Error).self,
             bufferingPolicy: .bufferingNewest(2_000)
         )
 
@@ -137,7 +137,7 @@ nonisolated extension RedisClient {
         }
     }
 
-    func finishPubSub(with error: Error?) {
+    func finishPubSub(with error: any Error?) {
         let continuation = state.withLock {
             let continuation = $0.pubSubContinuation
             $0.pubSubContinuation = nil
